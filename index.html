@@ -33,7 +33,7 @@
     }
     
     .quiz-container {
-      max-width: 800px;
+      max-width: 1000px;
       margin: 0 auto;
       padding: 20px;
       height: 100vh;
@@ -125,20 +125,104 @@
       height: 10px;
       background: #E0E0E0;
       border-radius: 5px;
-      margin-bottom: 20px;
+      margin-bottom: 15px;
       overflow: hidden;
     }
-    
+
     .progress-fill {
       height: 100%;
       background: var(--primary-color);
       transition: width 0.3s ease;
     }
 
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      font-size: 0.9em;
+      color: var(--text-sub);
+    }
+
+    .question-nav-dots {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .nav-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #E0E0E0;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 2px solid transparent;
+    }
+
+    .nav-dot.active {
+      background: var(--primary-color);
+      transform: scale(1.3);
+      border-color: var(--primary-color);
+    }
+
+    .nav-dot.completed {
+      background: var(--correct);
+    }
+
+    .nav-dot:hover {
+      transform: scale(1.2);
+      border-color: var(--primary-color);
+    }
+
+    .navigation-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .nav-btn-prev, .nav-btn-next {
+      flex: 1;
+      padding: 15px;
+      font-size: 1.2em;
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      color: white;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nav-btn-prev {
+      background: var(--text-sub);
+    }
+
+    .nav-btn-next {
+      background: var(--primary-color);
+    }
+
+    .nav-btn-prev:hover:not(:disabled) {
+      background: #333;
+      transform: translateY(-2px);
+    }
+
+    .nav-btn-next:hover:not(:disabled) {
+      background: #00695C;
+      transform: translateY(-2px);
+    }
+
+    .nav-btn-prev:disabled, .nav-btn-next:disabled {
+      background: #BDBDBD;
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
     .image-container {
       width: 100%;
-      max-height: 300px;
-      height: 300px;
+      max-height: 600px;
+      height: 600px;
       margin: 0 auto 20px;
       background: #FAFAFA;
       border-radius: 15px;
@@ -147,12 +231,35 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .image-container.loading::after {
+      content: "이미지 로딩 중...";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #999;
+      font-size: 1.2em;
     }
 
     .image-container img {
         width: 100%;
         height: 100%;
         object-fit: contain;
+        image-rendering: -webkit-optimize-contrast;
+        image-rendering: crisp-edges;
+        transition: opacity 0.3s ease;
+    }
+
+    .image-container img.loaded {
+        opacity: 1;
+    }
+
+    .image-container img:not(.loaded) {
+        opacity: 0;
     }
     
     .image-container svg {
@@ -296,6 +403,68 @@
       25% { transform: translateX(-5px); }
       75% { transform: translateX(5px); }
     }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.4s ease;
+    }
+
+    /* 모바일 반응형 */
+    @media (max-width: 768px) {
+      .quiz-container {
+        padding: 10px;
+      }
+
+      .image-container {
+        max-height: 400px;
+        height: 400px;
+      }
+
+      .question-text {
+        font-size: 1.3em;
+      }
+
+      .option-icon {
+        font-size: 2.5em;
+      }
+
+      .option-text {
+        font-size: 1em;
+      }
+
+      .nav-btn-prev, .nav-btn-next {
+        font-size: 1em;
+        padding: 12px;
+      }
+
+      .header h1 {
+        font-size: 1.5em;
+      }
+
+      .header .motto {
+        font-size: 1em;
+      }
+
+      .nav-dot {
+        width: 10px;
+        height: 10px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .image-container {
+        max-height: 300px;
+        height: 300px;
+      }
+
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
@@ -319,19 +488,27 @@
     </div>
 
     <div id="quiz-screen" class="quiz-card" style="display: none;">
+      <div class="progress-info">
+        <span>문제 <strong id="current-q-num">1</strong> / <strong id="total-q-num">5</strong></span>
+        <span>점수: <strong id="live-score">0</strong>점</span>
+      </div>
       <div class="progress-bar"><div id="progress" class="progress-fill" style="width: 0%"></div></div>
-      
+      <div class="question-nav-dots" id="nav-dots"></div>
+
       <div class="image-container" id="question-image">
         </div>
-      
+
       <div class="question-text" id="question-text">질문 내용</div>
-      
+
       <div class="options-grid" id="options-container">
         </div>
 
       <div class="feedback" id="feedback-text"></div>
-      
-      <button id="next-btn" class="nav-btn" disabled onclick="nextQuestion()">다음 문제 ▶</button>
+
+      <div class="navigation-buttons">
+        <button id="prev-btn" class="nav-btn-prev" onclick="previousQuestion()">◀ 이전</button>
+        <button id="next-btn" class="nav-btn-next" onclick="nextQuestion()">다음 ▶</button>
+      </div>
     </div>
 
     <div id="result-screen" class="results-screen">
@@ -445,58 +622,183 @@
     let score = 0;
     let currentQuestions = [];
     let isAnswered = false;
+    let answeredQuestions = []; // Track which questions have been answered
 
     // 초기화 및 이벤트 리스너
     window.onload = function() {
         if(window.elementSdk) {
             window.elementSdk.init({
                 defaultConfig: { title: "경은 기대행동 퀴즈" },
-                onConfigChange: (cfg) => { 
-                    if(cfg.title) document.getElementById('quiz-title').innerText = cfg.title; 
+                onConfigChange: (cfg) => {
+                    if(cfg.title) document.getElementById('quiz-title').innerText = cfg.title;
                 }
             });
         }
         if(window.dataSdk) window.dataSdk.init({ onDataChanged: (d) => console.log('Data synced') });
     };
 
+    // 고품질 이미지 압축 함수
+    async function compressImage(file, maxWidth = 1920, quality = 0.9) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+
+                    // 비율 유지하며 리사이징
+                    if (width > maxWidth) {
+                        height = (height * maxWidth) / width;
+                        width = maxWidth;
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+
+                    const ctx = canvas.getContext('2d');
+                    // 고품질 이미지 렌더링 설정
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    // WebP 지원 확인
+                    const supportsWebP = canvas.toDataURL('image/webp').indexOf('data:image/webp') === 0;
+                    const format = supportsWebP ? 'image/webp' : 'image/jpeg';
+
+                    canvas.toBlob(
+                        (blob) => {
+                            const compressedFile = new File([blob], file.name, {
+                                type: format,
+                                lastModified: Date.now()
+                            });
+                            resolve({
+                                file: compressedFile,
+                                dataURL: canvas.toDataURL(format, quality),
+                                width: width,
+                                height: height
+                            });
+                        },
+                        format,
+                        quality
+                    );
+                };
+                img.onerror = reject;
+                img.src = e.target.result;
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    }
+
     function startGame(mode) {
       currentMode = mode;
       currentQuestions = quizData[mode];
       currentIndex = 0;
       score = 0;
-      
+      answeredQuestions = new Array(currentQuestions.length).fill(false);
+
       document.getElementById('difficulty-screen').style.display = 'none';
       document.getElementById('quiz-screen').style.display = 'flex';
       document.getElementById('global-back-btn').style.display = 'block';
       document.getElementById('global-back-btn').onclick = () => location.reload();
-      
+
+      // Initialize navigation dots
+      initNavigationDots();
+
+      // Update total questions display
+      document.getElementById('total-q-num').innerText = currentQuestions.length;
+      document.getElementById('live-score').innerText = score;
+
       loadQuestion();
     }
 
+    function initNavigationDots() {
+      const navDotsContainer = document.getElementById('nav-dots');
+      navDotsContainer.innerHTML = '';
+
+      currentQuestions.forEach((_, index) => {
+        const dot = document.createElement('div');
+        dot.className = 'nav-dot';
+        dot.onclick = () => jumpToQuestion(index);
+        dot.title = `문제 ${index + 1}`;
+        navDotsContainer.appendChild(dot);
+      });
+    }
+
+    function updateNavigationDots() {
+      const dots = document.querySelectorAll('.nav-dot');
+      dots.forEach((dot, index) => {
+        dot.classList.remove('active', 'completed');
+        if (index === currentIndex) {
+          dot.classList.add('active');
+        } else if (answeredQuestions[index]) {
+          dot.classList.add('completed');
+        }
+      });
+    }
+
+    function jumpToQuestion(index) {
+      if (index >= 0 && index < currentQuestions.length) {
+        currentIndex = index;
+        loadQuestion();
+      }
+    }
+
     function loadQuestion() {
-      isAnswered = false;
+      isAnswered = answeredQuestions[currentIndex];
       const q = currentQuestions[currentIndex];
-      
+
+      // Update current question number
+      document.getElementById('current-q-num').innerText = currentIndex + 1;
+
       // 진행바 업데이트
-      const pct = (currentIndex / currentQuestions.length) * 100;
+      const pct = ((currentIndex + 1) / currentQuestions.length) * 100;
       document.getElementById('progress').style.width = pct + '%';
-      
+
+      // Update navigation dots
+      updateNavigationDots();
+
+      // Update previous/next button states
+      document.getElementById('prev-btn').disabled = currentIndex === 0;
+      document.getElementById('next-btn').disabled = !answeredQuestions[currentIndex];
+
       // 이미지/SVG 렌더링
       const imgContainer = document.getElementById('question-image');
+      imgContainer.classList.add('loading');
+
       if(q.image) {
-          imgContainer.innerHTML = `<img src="${q.image}" alt="${q.location}">`;
+          const img = new Image();
+          img.onload = function() {
+              imgContainer.classList.remove('loading');
+              img.classList.add('loaded');
+          };
+          img.onerror = function() {
+              imgContainer.classList.remove('loading');
+              console.error('Failed to load image:', q.image);
+          };
+          img.src = q.image;
+          img.alt = q.location;
+          imgContainer.innerHTML = '';
+          imgContainer.appendChild(img);
       } else {
           imgContainer.innerHTML = q.svg;
+          imgContainer.classList.remove('loading');
       }
-      
+
+      // Add fade-in animation
+      const quizCard = document.getElementById('quiz-screen');
+      quizCard.classList.remove('fade-in');
+      setTimeout(() => quizCard.classList.add('fade-in'), 10);
+
       document.getElementById('question-text').innerText = q.question;
       document.getElementById('feedback-text').innerText = "";
-      document.getElementById('next-btn').disabled = true;
-      
+
       // 보기 생성
       const optContainer = document.getElementById('options-container');
       optContainer.innerHTML = '';
-      
+
       q.options.forEach((opt, idx) => {
         const btn = document.createElement('div');
         btn.className = 'option-card';
@@ -509,15 +811,17 @@
     function checkAnswer(option, btnElement, feedback) {
       if(isAnswered) return;
       isAnswered = true;
-      
+      answeredQuestions[currentIndex] = true;
+
       const feedbackEl = document.getElementById('feedback-text');
       const allBtns = document.querySelectorAll('.option-card');
-      
+
       if(option.correct) {
         btnElement.classList.add('correct');
         feedbackEl.innerText = "⭕ " + feedback;
         feedbackEl.style.color = "var(--correct)";
         score++;
+        document.getElementById('live-score').innerText = score;
         playAudio('correct'); // 오디오 기능 확장 가능
       } else {
         btnElement.classList.add('incorrect');
@@ -530,15 +834,27 @@
              }
         });
       }
-      
+
+      // Enable next button
       document.getElementById('next-btn').disabled = false;
+
+      // Update navigation dots
+      updateNavigationDots();
+    }
+
+    function previousQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        loadQuestion();
+      }
     }
 
     function nextQuestion() {
-      currentIndex++;
-      if(currentIndex < currentQuestions.length) {
+      if(currentIndex < currentQuestions.length - 1) {
+        currentIndex++;
         loadQuestion();
-      } else {
+      } else if (answeredQuestions.every(a => a)) {
+        // All questions answered, show result
         showResult();
       }
     }
@@ -599,32 +915,49 @@
         document.getElementById('global-back-btn').onclick = () => location.reload();
     });
 
-    // 이미지 업로드 처리
-    document.getElementById('image-upload').addEventListener('change', function(e) {
+    // 이미지 업로드 처리 (고품질 압축 적용)
+    document.getElementById('image-upload').addEventListener('change', async function(e) {
         const files = e.target.files;
         uploadedImages = [];
         const previewContainer = document.getElementById('preview-container');
         previewContainer.innerHTML = '';
 
-        Array.from(files).forEach((file, index) => {
-            const reader = new FileReader();
-            reader.onload = function(event) {
+        const statusDiv = document.getElementById('email-status');
+        statusDiv.innerText = '🔄 이미지 최적화 중...';
+        statusDiv.style.color = 'blue';
+
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            try {
+                // 고품질 압축 적용
+                const compressed = await compressImage(file, 1920, 0.9);
+
                 uploadedImages.push({
                     name: file.name,
-                    data: event.target.result
+                    data: compressed.dataURL,
+                    width: compressed.width,
+                    height: compressed.height
                 });
 
                 // 미리보기 추가
                 const previewDiv = document.createElement('div');
                 previewDiv.style.cssText = 'border: 2px solid #ddd; border-radius: 10px; padding: 10px; background: white;';
                 previewDiv.innerHTML = `
-                    <img src="${event.target.result}" style="width: 100%; height: 120px; object-fit: cover; border-radius: 5px;">
+                    <img src="${compressed.dataURL}" style="width: 100%; height: 120px; object-fit: cover; border-radius: 5px;">
                     <p style="font-size: 0.8em; margin: 5px 0 0 0; text-align: center; word-break: break-all;">${file.name}</p>
+                    <p style="font-size: 0.7em; margin: 2px 0 0 0; text-align: center; color: #666;">${compressed.width} × ${compressed.height}</p>
                 `;
                 previewContainer.appendChild(previewDiv);
-            };
-            reader.readAsDataURL(file);
-        });
+            } catch (error) {
+                console.error('Image compression error:', error);
+                statusDiv.innerText = '⚠️ 일부 이미지 처리 실패';
+                statusDiv.style.color = 'orange';
+            }
+        }
+
+        statusDiv.innerText = `✅ ${uploadedImages.length}개 이미지 최적화 완료!`;
+        statusDiv.style.color = 'green';
+        setTimeout(() => statusDiv.innerText = '', 3000);
     });
 
     // EmailJS 초기화 및 이메일 전송
