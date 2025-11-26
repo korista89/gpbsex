@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>경은학교 기대행동 퀴즈</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* [Personalization] AAC/시각적 명료성을 위한 고대비/깔끔한 스타일 적용 */
+    :root {
+      --primary-color: #00897B; /* 경은학교 로고의 녹색 계열 */
+      --secondary-color: #FDD835; /* 경은학교 로고의 노란색 계열 */
+      --bg-color: #F5F7FA;
+      --card-bg: #FFFFFF;
+      --text-main: #333333;
+      --text-sub: #555555;
+      --correct: #4CAF50;
+      --incorrect: #FF5252;
+    }
+
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      width: 100%;
+      min-height: 100vh;
+    }
+    
+    .quiz-container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    /* 헤더 스타일 */
+    .header {
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 20px;
+      text-align: center;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+      border: 2px solid #E0E0E0;
+    }
+    
+    .header h1 {
+      margin: 0;
+      font-size: 2em;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+    
+    .header .motto {
+      font-weight: bold;
+      color: var(--primary-color);
+      font-size: 1.2em;
+      background: #E0F2F1;
+      display: inline-block;
+      padding: 5px 15px;
+      border-radius: 20px;
+    }
+
+    /* 난이도 선택 */
+    .difficulty-selector {
+      background: var(--card-bg);
+      padding: 30px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    
+    .difficulty-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    
+    .difficulty-btn {
+      padding: 15px 30px;
+      font-size: 1.2em;
+      font-weight: bold;
+      border: 3px solid #ddd;
+      border-radius: 15px;
+      background: white;
+      cursor: pointer;
+      transition: all 0.2s;
+      min-width: 120px;
+    }
+    
+    .difficulty-btn:hover, .difficulty-btn.active {
+      border-color: var(--primary-color);
+      background: #E0F2F1;
+      color: var(--primary-color);
+      transform: translateY(-3px);
+    }
+
+    /* 퀴즈 카드 */
+    .quiz-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+    
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: #E0E0E0;
+      border-radius: 5px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: var(--primary-color);
+      transition: width 0.3s ease;
+    }
+
+    .image-container {
+      width: 100%;
+      max-height: 300px;
+      height: 300px;
+      margin: 0 auto 20px;
+      background: #FAFAFA;
+      border-radius: 15px;
+      border: 2px dashed #BDBDBD;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .image-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+    
+    .image-container svg {
+      width: 80%;
+      height: 80%;
+    }
+
+    .question-text {
+      font-size: 1.6em;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 20px;
+      word-break: keep-all;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .option-card {
+      background: white;
+      border: 3px solid #EEEEEE;
+      border-radius: 15px;
+      padding: 20px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .option-card:hover {
+      border-color: var(--primary-color);
+      background: #FAFAFA;
+    }
+
+    .option-card.correct {
+      border-color: var(--correct);
+      background: #E8F5E9;
+    }
+
+    .option-card.incorrect {
+      border-color: var(--incorrect);
+      background: #FFEBEE;
+      animation: shake 0.5s;
+    }
+
+    .option-icon {
+      font-size: 3em;
+      margin-bottom: 10px;
+    }
+
+    .option-text {
+      font-size: 1.2em;
+      font-weight: bold;
+      word-break: keep-all;
+    }
+
+    /* 피드백 및 버튼 */
+    .feedback {
+      text-align: center;
+      font-size: 1.4em;
+      font-weight: bold;
+      min-height: 1.5em;
+      margin-bottom: 15px;
+      color: var(--primary-color);
+    }
+    
+    .nav-btn {
+      width: 100%;
+      padding: 15px;
+      font-size: 1.3em;
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary-color);
+      color: white;
+      cursor: pointer;
+    }
+    
+    .nav-btn:disabled {
+      background: #BDBDBD;
+      cursor: not-allowed;
+    }
+
+    /* 결과 화면 */
+    .results-screen {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 40px 20px;
+      text-align: center;
+      display: none;
+    }
+    
+    .score-display {
+      font-size: 4em;
+      font-weight: bold;
+      color: var(--primary-color);
+      margin: 20px 0;
+    }
+
+    /* 모달 */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    .back-btn {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        background: white;
+        border: 2px solid var(--text-sub);
+        padding: 8px 16px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+  </style>
+</head>
+<body>
+
+  <button id="global-back-btn" class="back-btn" style="display:none;">🏠 처음으로</button>
+
+  <div class="quiz-container">
+    <div class="header">
+      <div class="motto">스스로! 바르게! 안전하게!</div>
+      <h1 id="quiz-title">경은학교 기대행동 퀴즈</h1>
+      <p id="instruction">장소에 알맞은 멋진 행동을 골라주세요</p>
+    </div>
+
+    <div id="difficulty-screen" class="difficulty-selector">
+      <h3>난이도를 선택해요</h3>
+      <div class="difficulty-buttons">
+        <button class="difficulty-btn" onclick="startGame('easy')">😊 쉬움<br><span style="font-size:0.7em; font-weight:normal;">(글자+그림)</span></button>
+        <button class="difficulty-btn" onclick="startGame('hard')">🤔 어려움<br><span style="font-size:0.7em; font-weight:normal;">(상황 판단)</span></button>
+      </div>
+    </div>
+
+    <div id="quiz-screen" class="quiz-card" style="display: none;">
+      <div class="progress-bar"><div id="progress" class="progress-fill" style="width: 0%"></div></div>
+      
+      <div class="image-container" id="question-image">
+        </div>
+      
+      <div class="question-text" id="question-text">질문 내용</div>
+      
+      <div class="options-grid" id="options-container">
+        </div>
+
+      <div class="feedback" id="feedback-text"></div>
+      
+      <button id="next-btn" class="nav-btn" disabled onclick="nextQuestion()">다음 문제 ▶</button>
+    </div>
+
+    <div id="result-screen" class="results-screen">
+      <h2>🎉 참 잘했어요! 🎉</h2>
+      <div class="score-display" id="final-score">5/5</div>
+      <p id="result-message">경은학교의 기대행동 대장이에요!</p>
+      
+      <div style="margin-top: 30px;">
+        <input type="text" id="student-name" placeholder="학생 이름" style="padding: 10px; font-size: 1.2em; border-radius: 8px; border: 2px solid #ddd;">
+        <button class="nav-btn" style="margin-top: 10px; background-color: var(--correct);" onclick="saveResult()">결과 저장하기</button>
+      </div>
+      <div id="save-msg" style="margin-top:10px; font-weight:bold;"></div>
+      
+      <button class="nav-btn" style="margin-top: 20px; background-color: var(--text-sub);" onclick="location.reload()">다시 하기</button>
+    </div>
+  </div>
+
+  <script>
+    // [Data Source] PDF 내용을 바탕으로 한 퀴즈 데이터
+    // 이미지를 넣고 싶다면 svg 속성 대신 'image: "파일명.png"'를 사용하고 같은 폴더에 사진을 두세요.
+    const quizData = {
+      easy: [
+        {
+          location: "화장실",
+          // [cite: 34, 40] 화장실 - 손 씻기
+          svg: `<svg viewBox="0 0 100 100" fill="none" stroke="#333" stroke-width="2"><rect x="20" y="20" width="60" height="40" rx="5" fill="#E3F2FD"/><path d="M40 60 V 80 M60 60 V 80" /><circle cx="50" cy="40" r="15" fill="#BBDEFB"/><text x="50" y="95" text-anchor="middle" font-size="12">화장실</text></svg>`,
+          question: "화장실을 사용한 후에는?",
+          options: [
+            { text: "손을 씻어요", icon: "🧼", correct: true },
+            { text: "그냥 나가요", icon: "🏃", correct: false }
+          ],
+          feedback: "맞아요! 비누로 깨끗이 씻어요."
+        },
+        {
+          location: "복도",
+          // [cite: 27, 29] 복도 - 천천히 이동
+          svg: `<svg viewBox="0 0 100 100" fill="none" stroke="#333" stroke-width="2"><path d="M10 80 L90 80" /><rect x="30" y="30" width="40" height="50" fill="#FFF9C4"/><text x="50" y="95" text-anchor="middle" font-size="12">복도</text></svg>`,
+          question: "복도에서는 어떻게 갈까요?",
+          options: [
+            { text: "천천히 걸어요", icon: "👣", correct: true },
+            { text: "막 뛰어가요", icon: "💨", correct: false }
+          ],
+          feedback: "딩동댕! 안전하게 천천히 걸어요."
+        },
+        {
+          location: "급식실",
+          // [cite: 46, 49] 급식실 - 식기 정리
+          svg: `<svg viewBox="0 0 100 100" fill="none" stroke="#333" stroke-width="2"><rect x="10" y="40" width="80" height="40" fill="#FFECB3"/><circle cx="30" cy="60" r="10" fill="#fff"/><rect x="50" y="50" width="30" height="20" fill="#fff"/><text x="50" y="95" text-anchor="middle" font-size="12">급식실</text></svg>`,
+          question: "밥을 다 먹으면?",
+          options: [
+            { text: "자리에 둬요", icon: "❌", correct: false },
+            { text: "식기를 정리해요", icon: "🍽️", correct: true }
+          ],
+          feedback: "최고예요! 내 자리는 내가 정리해요."
+        }
+      ],
+      hard: [
+        {
+          location: "교실",
+          // [cite: 15] 교실 - 수업 참여
+          svg: `<svg viewBox="0 0 100 100" fill="none" stroke="#333" stroke-width="2"><rect x="10" y="20" width="80" height="50" fill="#C8E6C9"/><text x="50" y="50" text-anchor="middle" font-size="10">수업시간</text><text x="50" y="90" text-anchor="middle" font-size="12">교실</text></svg>`,
+          question: "수업 시간에는 어떤 행동이 '바른' 행동일까요?",
+          options: [
+            { text: "엎드려 자요", icon: "💤", correct: false },
+            { text: "바르게 앉아 참여해요", icon: "🙋", correct: true }
+          ],
+          feedback: "맞아요! 선생님 말씀을 잘 들어요."
+        },
+        {
+          location: "인사",
+          // [cite: 26] 바른 자세로 인사
+          svg: `<svg viewBox="0 0 100 100" fill="none" stroke="#333" stroke-width="2"><circle cx="50" cy="30" r="15"/><path d="M50 45 L50 80 M30 50 L70 50" /><text x="50" y="95" text-anchor="middle" font-size="12">만남</text></svg>`,
+          question: "선생님이나 친구를 만나면?",
+          options: [
+            { text: "모른 척 해요", icon: "🙄", correct: false },
+            { text: "바르게 인사해요", icon: "🙇", correct: true }
+          ],
+          feedback: "참 잘했어요! 인사는 마음을 여는 열쇠예요."
+        },
+        {
+          location: "갈등해결",
+          // [cite: 9] 갈등 해결
+          svg: `<svg viewBox="0 0 100 100" fill="none" stroke="#333" stroke-width="2"><circle cx="30" cy="40" r="10"/><circle cx="70" cy="40" r="10"/><path d="M30 50 L70 50" stroke-dasharray="2,2"/><text x="50" y="80" text-anchor="middle" font-size="12">친구사이</text></svg>`,
+          question: "친구가 속상하게 하면?",
+          options: [
+            { text: "말(의사)로 표현해요", icon: "🗣️", correct: true },
+            { text: "친구를 때려요", icon: "👊", correct: false }
+          ],
+          feedback: "훌륭해요! 내 마음을 말로 표현해요."
+        }
+      ]
+    };
+
+    let currentMode = 'easy';
+    let currentIndex = 0;
+    let score = 0;
+    let currentQuestions = [];
+    let isAnswered = false;
+
+    // 초기화 및 이벤트 리스너
+    window.onload = function() {
+        if(window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig: { title: "경은 기대행동 퀴즈" },
+                onConfigChange: (cfg) => { 
+                    if(cfg.title) document.getElementById('quiz-title').innerText = cfg.title; 
+                }
+            });
+        }
+        if(window.dataSdk) window.dataSdk.init({ onDataChanged: (d) => console.log('Data synced') });
+    };
+
+    function startGame(mode) {
+      currentMode = mode;
+      currentQuestions = quizData[mode];
+      currentIndex = 0;
+      score = 0;
+      
+      document.getElementById('difficulty-screen').style.display = 'none';
+      document.getElementById('quiz-screen').style.display = 'flex';
+      document.getElementById('global-back-btn').style.display = 'block';
+      document.getElementById('global-back-btn').onclick = () => location.reload();
+      
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      isAnswered = false;
+      const q = currentQuestions[currentIndex];
+      
+      // 진행바 업데이트
+      const pct = (currentIndex / currentQuestions.length) * 100;
+      document.getElementById('progress').style.width = pct + '%';
+      
+      // 이미지/SVG 렌더링
+      const imgContainer = document.getElementById('question-image');
+      if(q.image) {
+          imgContainer.innerHTML = `<img src="${q.image}" alt="${q.location}">`;
+      } else {
+          imgContainer.innerHTML = q.svg;
+      }
+      
+      document.getElementById('question-text').innerText = q.question;
+      document.getElementById('feedback-text').innerText = "";
+      document.getElementById('next-btn').disabled = true;
+      
+      // 보기 생성
+      const optContainer = document.getElementById('options-container');
+      optContainer.innerHTML = '';
+      
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('div');
+        btn.className = 'option-card';
+        btn.innerHTML = `<div class="option-icon">${opt.icon}</div><div class="option-text">${opt.text}</div>`;
+        btn.onclick = () => checkAnswer(opt, btn, q.feedback);
+        optContainer.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(option, btnElement, feedback) {
+      if(isAnswered) return;
+      isAnswered = true;
+      
+      const feedbackEl = document.getElementById('feedback-text');
+      const allBtns = document.querySelectorAll('.option-card');
+      
+      if(option.correct) {
+        btnElement.classList.add('correct');
+        feedbackEl.innerText = "⭕ " + feedback;
+        feedbackEl.style.color = "var(--correct)";
+        score++;
+        playAudio('correct'); // 오디오 기능 확장 가능
+      } else {
+        btnElement.classList.add('incorrect');
+        feedbackEl.innerText = "❌ 다시 생각해볼까요?";
+        feedbackEl.style.color = "var(--incorrect)";
+        // 정답 표시해주기
+        allBtns.forEach((b, i) => {
+             if(currentQuestions[currentIndex].options[i].correct) {
+                 setTimeout(() => b.classList.add('correct'), 500);
+             }
+        });
+      }
+      
+      document.getElementById('next-btn').disabled = false;
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      if(currentIndex < currentQuestions.length) {
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      document.getElementById('quiz-screen').style.display = 'none';
+      document.getElementById('result-screen').style.display = 'block';
+      document.getElementById('final-score').innerText = `${score} / ${currentQuestions.length}`;
+      
+      const msg = document.getElementById('result-message');
+      if(score === currentQuestions.length) msg.innerText = "완벽해요! 경은학교 매너왕! 👑";
+      else if(score >= currentQuestions.length - 1) msg.innerText = "아주 잘했어요! 조금만 더 힘내요! 💪";
+      else msg.innerText = "괜찮아요, 다시 연습해봐요! 🌱";
+    }
+
+    async function saveResult() {
+        const name = document.getElementById('student-name').value;
+        const msg = document.getElementById('save-msg');
+        
+        if(!name) {
+            msg.innerText = "이름을 입력해주세요!";
+            msg.style.color = "red";
+            return;
+        }
+
+        if(window.dataSdk) {
+            try {
+                await window.dataSdk.create({
+                    name: name,
+                    score: score,
+                    mode: currentMode,
+                    date: new Date().toISOString()
+                });
+                msg.innerText = "저장되었습니다! ✅";
+                msg.style.color = "green";
+            } catch(e) {
+                msg.innerText = "저장 오류 (로컬 모드)";
+                console.error(e);
+            }
+        } else {
+            msg.innerText = "데이터 연동 환경이 아닙니다.";
+        }
+    }
+
+    function playAudio(type) {
+        // 추후 효과음 추가 가능
+    }
+  </script>
+</body>
+</html>
