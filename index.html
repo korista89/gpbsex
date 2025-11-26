@@ -544,12 +544,26 @@
   <script>
     // [Data Source] PDF 내용을 바탕으로 한 퀴즈 데이터
     // 이미지를 넣고 싶다면 svg 속성 대신 'image: "파일명.png"'를 사용하고 같은 폴더에 사진을 두세요.
+
+    // 🖼️ 이미지 URL 중앙 관리 (고품질 무료 이미지)
+    // 이미지를 교체하려면 아래 URL만 수정하세요!
+    // 자세한 가이드: images/README.md 참고
+    const IMAGE_URLS = {
+      // Unsplash 고품질 교육용 이미지 (무료, 상업적 사용 가능)
+      bathroom: "https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?w=1200&q=85&fit=crop", // 손 씻기
+      hallway: "https://images.unsplash.com/photo-1581579438747-1dc8d17bbce4?w=1200&q=85&fit=crop", // 학교 복도
+      cafeteria: "https://images.unsplash.com/photo-1567521464027-f127ff144326?w=1200&q=85&fit=crop", // 급식실
+      classroom: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=1200&q=85&fit=crop", // 교실 수업
+      greeting: "https://images.unsplash.com/photo-1544776193-352d25ca82cd?w=1200&q=85&fit=crop", // 아이들 인사
+      conversation: "https://images.unsplash.com/photo-1517677129300-07b130802f46?w=1200&q=85&fit=crop" // 대화하는 아이들
+    };
+
     const quizData = {
       easy: [
         {
           location: "화장실",
           // [cite: 34, 40] 화장실 - 손 씻기
-          svg: `<svg viewBox="0 0 100 100" fill="none" stroke="#333" stroke-width="2"><rect x="20" y="20" width="60" height="40" rx="5" fill="#E3F2FD"/><path d="M40 60 V 80 M60 60 V 80" /><circle cx="50" cy="40" r="15" fill="#BBDEFB"/><text x="50" y="95" text-anchor="middle" font-size="12">화장실</text></svg>`,
+          image: IMAGE_URLS.bathroom,
           question: "화장실을 사용한 후에는?",
           options: [
             { text: "손을 씻어요", icon: "🧼", correct: true },
@@ -560,7 +574,7 @@
         {
           location: "복도",
           // [cite: 27, 29] 복도 - 천천히 이동
-          svg: `<svg viewBox="0 0 100 100" fill="none" stroke="#333" stroke-width="2"><path d="M10 80 L90 80" /><rect x="30" y="30" width="40" height="50" fill="#FFF9C4"/><text x="50" y="95" text-anchor="middle" font-size="12">복도</text></svg>`,
+          image: IMAGE_URLS.hallway,
           question: "복도에서는 어떻게 갈까요?",
           options: [
             { text: "천천히 걸어요", icon: "👣", correct: true },
@@ -571,7 +585,7 @@
         {
           location: "급식실",
           // [cite: 46, 49] 급식실 - 식기 정리
-          svg: `<svg viewBox="0 0 100 100" fill="none" stroke="#333" stroke-width="2"><rect x="10" y="40" width="80" height="40" fill="#FFECB3"/><circle cx="30" cy="60" r="10" fill="#fff"/><rect x="50" y="50" width="30" height="20" fill="#fff"/><text x="50" y="95" text-anchor="middle" font-size="12">급식실</text></svg>`,
+          image: IMAGE_URLS.cafeteria,
           question: "밥을 다 먹으면?",
           options: [
             { text: "자리에 둬요", icon: "❌", correct: false },
@@ -584,7 +598,7 @@
         {
           location: "교실",
           // [cite: 15] 교실 - 수업 참여
-          svg: `<svg viewBox="0 0 100 100" fill="none" stroke="#333" stroke-width="2"><rect x="10" y="20" width="80" height="50" fill="#C8E6C9"/><text x="50" y="50" text-anchor="middle" font-size="10">수업시간</text><text x="50" y="90" text-anchor="middle" font-size="12">교실</text></svg>`,
+          image: IMAGE_URLS.classroom,
           question: "수업 시간에는 어떤 행동이 '바른' 행동일까요?",
           options: [
             { text: "엎드려 자요", icon: "💤", correct: false },
@@ -595,7 +609,7 @@
         {
           location: "인사",
           // [cite: 26] 바른 자세로 인사
-          svg: `<svg viewBox="0 0 100 100" fill="none" stroke="#333" stroke-width="2"><circle cx="50" cy="30" r="15"/><path d="M50 45 L50 80 M30 50 L70 50" /><text x="50" y="95" text-anchor="middle" font-size="12">만남</text></svg>`,
+          image: IMAGE_URLS.greeting,
           question: "선생님이나 친구를 만나면?",
           options: [
             { text: "모른 척 해요", icon: "🙄", correct: false },
@@ -606,7 +620,7 @@
         {
           location: "갈등해결",
           // [cite: 9] 갈등 해결
-          svg: `<svg viewBox="0 0 100 100" fill="none" stroke="#333" stroke-width="2"><circle cx="30" cy="40" r="10"/><circle cx="70" cy="40" r="10"/><path d="M30 50 L70 50" stroke-dasharray="2,2"/><text x="50" y="80" text-anchor="middle" font-size="12">친구사이</text></svg>`,
+          image: IMAGE_URLS.conversation,
           question: "친구가 속상하게 하면?",
           options: [
             { text: "말(의사)로 표현해요", icon: "🗣️", correct: true },
